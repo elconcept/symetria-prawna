@@ -1,0 +1,35 @@
+name: Validate Symetria Prawna marketplace
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Validate manifests and both plugin test suites
+        run: |
+          python3 scripts/verify_marketplaces.py
+          python3 -m unittest discover -s plugins/symetria-dowodowa-tknc/tests -p 'test*.py' -v
+          python3 -m unittest discover -s plugins/symetria-prawna-hooki/tests -p 'test*.py' -v
+      - name: Validate Claude marketplace and plugin packaging
+        run: |
+          npx --yes --package @anthropic-ai/claude-code@2.1.325 claude plugin validate .
+          npx --yes --package @anthropic-ai/claude-code@2.1.325 claude plugin validate ./plugins/symetria-dowodowa-tknc
+          npx --yes --package @anthropic-ai/claude-code@2.1.325 claude plugin validate ./plugins/symetria-prawna-hooki
+      - name: Build and smoke-test Python MCP package
+        run: |
+          python3 -m pip install -e ./plugins/symetria-dowodowa-tknc
+          python3 -c "from symetria_dowodowa.server import server; print(server.name)"

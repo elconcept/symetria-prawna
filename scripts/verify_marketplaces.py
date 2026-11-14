@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 from pathlib import Path
 import json
+import tomllib
 root=Path(__file__).resolve().parents[1]
 p=root/"plugins/symetria-dowodowa-tknc"
 h=root/"plugins/symetria-prawna-hooki"
@@ -13,6 +14,8 @@ m=read(".claude-plugin/marketplace.json")
 hc=read("plugins/symetria-prawna-hooki/.claude-plugin/plugin.json")
 hx=read("plugins/symetria-prawna-hooki/.codex-plugin/plugin.json")
 VERSION="0.7.1"
+project=tomllib.loads((p/"pyproject.toml").read_text(encoding="utf-8"))["project"]
+assert project["version"]==VERSION, "pyproject.toml version disagrees with plugin manifests"
 assert o["version"]==c["version"]==d["version"]==hc["version"]==hx["version"]==VERSION
 assert o["name"]==c["name"]==a["plugins"][0]["name"]=="symetria-dowodowa-tknc"
 assert d["name"]==m["plugins"][0]["name"]=="symetria-prawna"

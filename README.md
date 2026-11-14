@@ -1,6 +1,6 @@
 # Symetria Prawna
 
-Prywatny plugin **Symetria Prawna** dla ChatGPT/Codex oraz Claude Code, z osobnym pluginem hooków **symetria-prawna-hooki** dla Claude Code i Codex CLI. Zakres: **wszystkie analizy i sprawy prawne**, nie tylko TK/NC.
+Publiczne repozytorium marketplace **Symetria Prawna** dla ChatGPT/Codex oraz Claude Code, z osobnym pluginem hooków **symetria-prawna-hooki** dla Claude Code i Codex CLI. Zakres: **wszystkie analizy i sprawy prawne**, nie tylko TK/NC.
 
 ## Architektura
 - Jeden automatycznie wybierany skill: `skills/analiza-prawna/SKILL.md` (instrukcje krótkie, progressive disclosure).
@@ -15,6 +15,10 @@ Prywatny plugin **Symetria Prawna** dla ChatGPT/Codex oraz Claude Code, z osobny
 Manifest: `plugins/symetria-dowodowa-tknc/plugin.json`. Repo marketplace: `.agents/plugins/marketplace.json`. Nowa **nazwa wyświetlana** to `Symetria Prawna`.
 
 Wewnętrzny identyfikator `symetria-dowodowa-tknc` oraz folder pozostają celowo bez zmian, żeby nie przerywać istniejącej prywatnej instalacji i odwołań `@plugin`. Jest to historyczny identyfikator techniczny, a **nie ograniczenie zakresu skilla**. W ChatGPT zachowujemy `skills-only`, bez `mcp.json` i `requires_local_executor`, ponieważ lokalne stdio powodowało wcześniej niedostępność.
+
+**ChatGPT web — import marketplace z GitHub** (w workspace z dostępną funkcją importu): Admin Console → Plugins → Add → Import marketplace. Ustaw Source na `https://github.com/elconcept/symetria-prawna`, Path pozostaw **puste**, a Branch ustaw na `main`. W katalogu głównym istnieje `.agents/plugins/marketplace.json`; nie podawaj ścieżki do samego pliku ani adresu `/tree/main/...`. Po imporcie włącz plugin `symetria-dowodowa-tknc` w polityce workspace. Sam import przez Codex CLI **nie instaluje** pluginu na stronie chatgpt.com. Istniejącej wtyczki ChatGPT o tej samej nazwie nie przejmuj automatycznie: do migracji pod zarządzanie GitHub może być wymagane jawne `pluginId` w wpisie marketplace.
+
+**Hooki są dodatkiem lokalnym.** `symetria-prawna-hooki` działa w Claude Code i Codex po zatwierdzeniu uruchamiania hooków. W zwykłym czacie ChatGPT web nie należy oczekiwać uruchamiania skryptów Python z tego pakietu; używaj głównego pluginu ze skillem.
 
 ## Claude Code
 Manifest: `plugins/symetria-dowodowa-tknc/.claude-plugin/plugin.json`. Marketplace: `.claude-plugin/marketplace.json`.
@@ -41,4 +45,4 @@ python3 -m unittest discover -s plugins/symetria-prawna-hooki/tests -p 'test*.py
 ```
 `claude plugin validate .` oraz `claude plugin validate ./plugins/symetria-dowodowa-tknc` należy wykonać w środowisku z CLI Claude Code. Testy statyczne **nie dowodzą**, że model faktycznie uruchomi skill w każdym zadaniu, ani że samoocena wykryje wszystkie błędy. Hooki uruchamia host, ale ich heurystyka wykrywa tylko typowe sformułowania asymetrii; nie zastępuje audytu A–K.
 
-Repozytorium pozostaje prywatne. Nie dodawaj do niego akt, danych medycznych, skanów podpisów ani sekretów.
+Repozytorium jest publiczne. Nie dodawaj do niego akt, danych medycznych, skanów podpisów ani sekretów.
